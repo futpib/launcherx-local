@@ -9,6 +9,50 @@ serialized release, complete release-history and checksum conventions.
 
 ## Setup and publishing
 
+### Git synchronization through Zond
+
+The `futpib-vm` receiver uses the same `safe-git` relay as `snakes-telegram`.
+Its `safe-git-fetch`, `safe-git-merge` and `safe-git-push` rules allow the
+`launcherx-local` choice, fixed to repository `launcherx-local` and branch
+`master`. Adding this choice requires approval of each replacement rule on the
+receiver; approval alone does not transfer or publish commits.
+
+To copy committed laptop changes into the VM checkout:
+
+```sh
+zondctl --host futpib-vm invoke safe-git-fetch launcherx-local
+zondctl --host futpib-vm invoke safe-git-merge launcherx-local
+```
+
+Fetch reads `master` from
+`claude@claude-laptop.lan:/home/claude/code/launcherx-local` into the VM's
+`claude-laptop/master` tracking ref. Merge fast-forwards
+`/home/futpib/code/launcherx-local`; it refuses divergent history. Uncommitted
+laptop changes are not transferred.
+
+When publication is intended, push the VM's `master` to GitHub:
+
+```sh
+zondctl --host futpib-vm invoke safe-git-push launcherx-local
+```
+
+The push destination is fixed to `git@github.com:futpib/launcherx-local.git`
+with refspec `master:master`. It does not force-push or publish tags. The VM
+holds the GitHub credentials; these commands use the saved Zond caller
+connection and do not run repository hooks or credential helpers.
+
+To pull GitHub updates into the VM checkout, use:
+
+```sh
+zondctl --host futpib-vm invoke pull-futpib launcherx-local
+```
+
+This performs a fast-forward-only pull on the VM, not the laptop. For initial
+setup when the VM checkout is absent, use
+`zondctl --host futpib-vm invoke clone-futpib launcherx-local` once.
+
+### Actions and signing
+
 The **Test** workflow runs on pushes and pull requests to `master`, and can also be
 started manually. It builds and verifies the APK, tests release versioning, and
 uses a stock Android 15 emulator to verify that setup refuses a missing launcher,
