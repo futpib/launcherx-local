@@ -41,7 +41,7 @@ public final class Compatibility {
     static synchronized Result resolve(Context context) throws Exception {
         PackageInfo info = context.getPackageManager().getPackageInfo(TARGET, PackageManager.GET_SIGNING_CERTIFICATES);
         long version = info.getLongVersionCode();
-        String key = version + ":" + info.lastUpdateTime + ":" + info.applicationInfo.sourceDir;
+        String key = InstallationIdentity.read(info);
         if (key.equals(cachedKey)) return cached;
         for (int index = 0; index < BuildConfig.VERSIONS.length; index++) {
             if (version == BuildConfig.VERSIONS[index]) {

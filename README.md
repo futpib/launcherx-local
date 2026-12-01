@@ -2,6 +2,10 @@
 
 Use the official Google TV Home with **Incognito as the default profile**, installed
 apps, Continue watching, app-published content rows, and an app-store picker.
+Version **0.25** reuses successful key-service verification across companion
+process restarts, avoiding a full launcher scan on the first press after idle.
+Launcher or module changes invalidate the private receipt. Per-request timing
+logs expose verification and delivery delays. See [key delivery](docs/key-actions.md#delivery-and-access).
 Version **0.24** supports Google TV Home **844979** using shared compatibility
 rules that also match **841183**. Hooks tolerate class and helper renaming,
 moved fields, unrelated code changes and resource-ID shifts. Earlier reviewed
@@ -55,7 +59,10 @@ and launcher compatibility status. No ADB commands are needed.
 - Owner user only. Version **0.6** supports choosing Incognito while retaining
   Google accounts; the authenticated switching round trip remains untested.
 
-Version **0.24** is installed on the physical TV running **844979**. See
+Version **0.25** is installed on the physical TV running **844979**. See
+[idle key latency validation](validation-key-idle-latency.json) for restart,
+cache invalidation, older-launcher and timing-log checks and their limits.
+Version **0.24** was also tested on that launcher. See
 [member resilience validation](validation-resilience.json) for TV, emulator and
 matching checks and their limits. Earlier deployment records remain in the repository.
 

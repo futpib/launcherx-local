@@ -89,9 +89,18 @@ select **System Framework**. Reboot after adding either scope or updating its co
 The companion app and Google TV need no Magisk superuser grant.
 
 The companion's provider accepts only the verified owner-user Google TV UID. It
-checks the installed APK identity on every call and caches full DEX verification
-until the package version, update time or file identity changes. Requests to the
-input host require the module-defined signature permission; an unrelated app
+checks the installed APK identity on every call. Starting with **0.25**, a
+successful full compatibility verification is also recorded in the companion's
+private preferences, so Android reclaiming that process does not force the next
+press to scan the launcher again. The receipt covers the launcher and module
+versions, update times, base APKs and every split APK, including paths, filesystem
+identities, sizes and modification/change times. Replacing either package or
+changing an APK invalidates it. Missing or stale receipts require the same full
+verification as before; they never enable an unsupported launcher. The first
+request after an update can still pay that verification cost. The compatibility
+resolver's in-memory cache uses the same complete APK identity.
+
+Requests to the input host require the module-defined signature permission; an unrelated app
 cannot obtain it just by requesting it. Persistent hooks also verify that the
 installed module signer and permission owner have not changed. Only validated integer key codes and
 `prepare`/`send` operations are accepted. Expired requests are rejected.
@@ -101,12 +110,20 @@ refuses to change the binding if neither hook is available. Delivery uses only
 the selected host and is never retried after an uncertain result. The input host
 uses a separate handler thread, so delivery does not block the system main thread.
 There are no `su` commands, subprocesses, listening sockets or root-worker relays.
-Stopping the companion app discards its cached host and launcher verification;
-the next press reconnects through the same authenticated path.
+Stopping the companion app discards its in-memory host and launcher verification;
+the next press reconnects through the same authenticated path, reusing the
+private receipt when both installations are unchanged.
+
+`LauncherXLocal` logs whether caller verification was `Verified` or `Reused`,
+with its elapsed time. Each `Key request` reports `authorization_ms`,
+`delivery_ms`, `total_ms` and success. `Sent shortcut key` also reports `send_ms`
+and `source_age_ms`, measured on Android uptime from the original key event to
+completed dispatch (`-1` means no source event was available). These timings
+include input delivery acknowledgement, not the app's next rendered frame.
 
 The historical 0.11 emulator measurements (5 ms median F8 delivery) described the
-previous root worker. Current delivery measurements and cold-companion recovery
-are recorded separately in [the latency report](../validation-key-latency.json).
+previous root worker. Current restart and delivery checks are recorded in
+[idle key latency validation](../validation-key-idle-latency.json).
 Short actions still execute on release so holding the source button can customize it.
 
 Each action sends a down/up pair. Application handling and Android policy
@@ -119,10 +136,21 @@ Managed profiles cannot execute the added key actions.
 `python3 scripts/key_latency_smoke.py --lifecycle` measures Android uptime from
 source-key release to the fixture's actual delivered event. It excludes host
 ADB and sender startup time. It checks caller rejection after caching, companion
-restart, invalid keys, unknown operations and expired requests. See [validation-key-latency.json](../validation-key-latency.json)
-for current timings. These are emulator delivery timings,
-not physical-remote or screen-rendering measurements. Version 0.14 is installed
-on the physical TV; physical remote latency has not been measured.
+restart, receipt reuse, same-version module reinstallation, a missing receipt,
+APK metadata changes, invalid keys, unknown operations and expired requests.
+The [0.14 latency report](../validation-key-latency.json) records historical
+emulator delivery timings. That deployment did not measure physical remote or
+screen-rendering latency.
+
+Version **0.25** restart/cache checks on reviewed **702401** and contract-matched
+**844981**, plus the **844979** TV diagnosis and post-update measurements, are in
+[idle key latency validation](../validation-key-idle-latency.json). On the TV,
+the observed cold physical Star press took 6.739 seconds to reach SmartTube.
+Android's exit history identified repeated low-memory kills of the companion;
+its next request rescanned the launcher's code. The updated companion reuses
+verification after a restart. First use after an installation change still
+performs the full check. Each validation record distinguishes physical presses,
+ADB input and emulator fixtures.
 
 `python3 scripts/no_action_smoke.py` covers No action on all six Google receiver
 paths, process-restart persistence, long-press editing, cancellation, restoration
@@ -145,7 +173,7 @@ and the original policy. See [validation-media-routing.json](../validation-media
 The script backs up and restores the native shortcut store and removes its
 fixture APK and receiver helper. See
 [validation-key-actions.json](../validation-key-actions.json) for the tested
-build and checks. Version 0.14 is installed on the physical TV with assignments
+build and checks. Version 0.14 was installed on the physical TV with assignments
 preserved and receiver/input hooks reloaded; deployment did not exercise key
 actions or No action. See [0.14 TV update](../validation-tv-media-routing.json)
 and the [prior user-assisted remote checks](../validation-tv-remote.json).

@@ -1,0 +1,200 @@
+{
+  "result": "passed",
+  "module_version": "0.25",
+  "apk_sha256": "f11d297db8769f09ef752f4b357943c362c70a5b3599d8d0a3f1ffc585b0050a",
+  "cause": "After LOW_MEMORY kills, companion process restarts with empty in-memory verification cache. KeyActionProvider.authorize synchronously calls Compatibility.verify, scanning launcher code and resolving 85 class contracts before key dispatch.",
+  "physical_tv": {
+    "device": "MiTV-MOEU0 / ladybird",
+    "launcher_version_code": 844979,
+    "baseline_physical_star_release_to_smarttube_down_ms": 6739,
+    "baseline_physical_star_release_to_handler_finish_ms": 6802,
+    "baseline_exit_reasons": "All 16 retained companion exits reported LOW_MEMORY.",
+    "after_update_full_verification_ms": 8279,
+    "after_forced_companion_stop": {
+      "source": "ADB input keyevent 313",
+      "verification_reused": true,
+      "verification_ms": 5,
+      "authorization_ms": 9,
+      "delivery_ms": 90,
+      "source_release_to_handler_finish_ms": 673
+    },
+    "bindings_and_checkpoint_preserved_byte_for_byte": true,
+    "original_smarttube_task_and_activity_retained": true,
+    "physical_after_fix_tested": false
+  },
+  "emulator_future_contract_launcher": {
+    "version_code": 844981,
+    "validation": {
+      "result": "passed",
+      "apk_sha256": "f11d297db8769f09ef752f4b357943c362c70a5b3599d8d0a3f1ffc585b0050a",
+      "measurement": "Source KeyEvent ACTION_UP eventTime to fixture callback uptime, excluding host ADB and sender startup.",
+      "custom_f8": {
+        "samples_ms": [
+          13,
+          17,
+          14,
+          17
+        ],
+        "median_ms": 15.5,
+        "min_ms": 13,
+        "max_ms": 17
+      },
+      "play_pause": {
+        "samples_ms": [
+          35,
+          20,
+          29,
+          21
+        ],
+        "median_ms": 25.0,
+        "min_ms": 20,
+        "max_ms": 35
+      },
+      "physical_tv_tested": false,
+      "limitations": [
+        "Google receiver injection in the x86 Android 14 emulator; not physical remote timing.",
+        "Media consumer is a silent AudioTrack and MediaSession fixture."
+      ],
+      "cleanup": "Native store restored; fixture APK and receiver helper removed.",
+      "lifecycle": {
+        "after_cold_provider": {
+          "samples_ms": [
+            193
+          ],
+          "median_ms": 193,
+          "min_ms": 193,
+          "max_ms": 193
+        },
+        "after_module_reinstall": {
+          "samples_ms": [
+            1770
+          ],
+          "median_ms": 1770,
+          "min_ms": 1770,
+          "max_ms": 1770
+        },
+        "after_missing_receipt": {
+          "samples_ms": [
+            1759
+          ],
+          "median_ms": 1759,
+          "min_ms": 1759,
+          "max_ms": 1759
+        },
+        "after_apk_metadata_change": {
+          "samples_ms": [
+            1531
+          ],
+          "median_ms": 1531,
+          "min_ms": 1531,
+          "max_ms": 1531
+        },
+        "changed_split_apk": true,
+        "checks": [
+          "Warm calls cache launcher verification and reject another caller UID",
+          "Stopping the companion reuses private installation verification and delivers exactly one key",
+          "An unrelated caller is rejected even after persistent verification is reused",
+          "Reinstalling the same module version invalidates persistent verification",
+          "A missing verification receipt requires full compatibility verification",
+          "Changing an installed APK timestamp invalidates both caches without changing the package version",
+          "No root input worker is created",
+          "Input hook rejects invalid keys, unknown operations and expired requests without input delivery"
+        ]
+      }
+    },
+    "emulator_network_fixture": false
+  },
+  "emulator_old_reviewed_launcher": {
+    "version_code": 702401,
+    "validation": {
+      "result": "passed",
+      "apk_sha256": "c1a4190e74a04fffaafddafec09ffc866f5c5c917664c1df5275dc563ecfa337",
+      "measurement": "Source KeyEvent ACTION_UP eventTime to fixture callback uptime, excluding host ADB and sender startup.",
+      "custom_f8": {
+        "samples_ms": [
+          11,
+          20,
+          15
+        ],
+        "median_ms": 15,
+        "min_ms": 11,
+        "max_ms": 20
+      },
+      "play_pause": {
+        "samples_ms": [
+          27,
+          10,
+          22
+        ],
+        "median_ms": 22,
+        "min_ms": 10,
+        "max_ms": 27
+      },
+      "physical_tv_tested": false,
+      "limitations": [
+        "Google receiver injection in the x86 Android 14 emulator; not physical remote timing.",
+        "Media consumer is a silent AudioTrack and MediaSession fixture."
+      ],
+      "cleanup": "Native store restored; fixture APK and receiver helper removed.",
+      "lifecycle": {
+        "after_cold_provider": {
+          "samples_ms": [
+            218
+          ],
+          "median_ms": 218,
+          "min_ms": 218,
+          "max_ms": 218
+        },
+        "after_module_reinstall": {
+          "samples_ms": [
+            280
+          ],
+          "median_ms": 280,
+          "min_ms": 280,
+          "max_ms": 280
+        },
+        "after_missing_receipt": {
+          "samples_ms": [
+            234
+          ],
+          "median_ms": 234,
+          "min_ms": 234,
+          "max_ms": 234
+        },
+        "after_apk_metadata_change": {
+          "samples_ms": [
+            126
+          ],
+          "median_ms": 126,
+          "min_ms": 126,
+          "max_ms": 126
+        },
+        "changed_split_apk": false,
+        "checks": [
+          "Warm calls cache launcher verification and reject another caller UID",
+          "Stopping the companion reuses private installation verification and delivers exactly one key",
+          "An unrelated caller is rejected even after persistent verification is reused",
+          "Reinstalling the same module version invalidates persistent verification",
+          "A missing verification receipt requires full compatibility verification",
+          "Changing an installed APK timestamp invalidates both caches without changing the package version",
+          "No root input worker is created",
+          "Input hook rejects invalid keys, unknown operations and expired requests without input delivery"
+        ]
+      }
+    },
+    "emulator_network_fixture": true
+  },
+  "host_tests": {
+    "passed": 24,
+    "suite": "python3 -m unittest discover -s tests/ci -v"
+  },
+  "compatibility": "Existing reviewed, identical-code, contract and heuristic matching retained. Shared complete APK identity covers base and all split APKs; no new launcher-version or obfuscated-name whitelist.",
+  "observability": "Verification/reuse duration, per-request authorization/delivery/total duration and original key-event age.",
+  "evidence": "artifacts/tv-key-delay-20261201/",
+  "limitations": [
+    "Physical baseline is a real Bluetooth Star press in SmartTube. Initial post-fix restart measurement used ADB input.",
+    "Process startup remains on a cold press. First request after launcher/module changes or receipt loss still performs full verification.",
+    "No TV reboot, authenticated profile, long standby, audible playback or rendered-frame latency test."
+  ],
+  "cleanup": "Emulator launcher APKs and data restored; key fixture APK/helper removed. TV bindings unchanged; SmartTube activity retained."
+}

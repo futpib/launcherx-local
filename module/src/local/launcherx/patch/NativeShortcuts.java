@@ -300,9 +300,14 @@ final class NativeShortcuts {
                     if ((account != null && "managed_profile".equals(XposedHelpers.getObjectField(account, "e")))
                             || KeyActions.generated(eventScope.get())) return;
                     try {
+                        long started = android.os.SystemClock.uptimeMillis();
                         KeyActions.send(context, target);
+                        long finished = android.os.SystemClock.uptimeMillis();
+                        KeyEvent source = eventScope.get();
                         Log.i(TAG, target == KeyActions.NONE ? "No action for shortcut: " + code
-                                : "Sent shortcut key: " + code + " -> " + target);
+                                : "Sent shortcut key: " + code + " -> " + target
+                                + "; send_ms=" + (finished - started) + "; source_age_ms="
+                                + (source == null ? -1 : finished - source.getEventTime()));
                     } catch (RuntimeException error) {
                         Log.e(TAG, "Could not send shortcut key", error);
                         new android.os.Handler(android.os.Looper.getMainLooper()).post(() ->

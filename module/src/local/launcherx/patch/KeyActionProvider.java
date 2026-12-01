@@ -3,13 +3,13 @@ package local.launcherx.patch;
 import android.content.ContentProvider;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Binder;
 import android.os.Bundle;
-import android.system.Os;
-import android.system.StructStat;
+import android.os.SystemClock;
 import android.util.Log;
 
 /** Only the verified owner-user Google launcher may ask this app to inject a key. */
@@ -47,18 +47,35 @@ public final class KeyActionProvider extends ContentProvider {
         if (caller / 100000 != 0 || caller != info.applicationInfo.uid) {
             throw new SecurityException("Only Google TV may use this key service");
         }
-        String path = info.applicationInfo.sourceDir;
-        StructStat file = Os.stat(path);
-        String identity = caller + ":" + path + ":" + info.getLongVersionCode() + ":" + info.lastUpdateTime
-                + ":" + file.st_dev + ":" + file.st_ino + ":" + file.st_size + ":" + file.st_mtime + ":" + file.st_ctime;
+        String identity = identity(info);
         if (!identity.equals(verifiedIdentity)) {
-            Compatibility.verify(getContext());
+            long started = SystemClock.uptimeMillis();
+            SharedPreferences verification = getContext().getSharedPreferences("key_action_verification", 0);
+            boolean reused = identity.equals(verification.getString("installation", null));
+            if (!reused) {
+                // Only a completed verification of this exact launcher/module pair can be reused.
+                verification.edit().remove("installation").commit();
+                Compatibility.verify(getContext());
+            }
+            if (!identity.equals(identity(getContext().getPackageManager().getPackageInfo(Compatibility.TARGET, 0)))) {
+                throw new SecurityException("Installation changed during key-action verification");
+            }
+            if (!reused && !verification.edit().putString("installation", identity).commit()) {
+                Log.w("LauncherXLocal", "Could not persist key-action caller verification");
+            }
             verifiedIdentity = identity;
-            Log.i("LauncherXLocal", "Verified key-action caller installation");
+            Log.i("LauncherXLocal", (reused ? "Reused" : "Verified") + " key-action caller installation; elapsed_ms="
+                    + (SystemClock.uptimeMillis() - started));
         }
     }
 
+    private String identity(PackageInfo launcher) throws Exception {
+        PackageInfo module = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
+        return "1:" + InstallationIdentity.read(launcher) + ":" + InstallationIdentity.read(module);
+    }
+
     @Override public Bundle call(String method, String argument, Bundle extras) {
+        long started = SystemClock.uptimeMillis();
         int caller = Binder.getCallingUid();
         try {
             authorize(caller);
@@ -71,6 +88,7 @@ public final class KeyActionProvider extends ContentProvider {
             throw new IllegalArgumentException("Unknown key service operation");
         }
         int code = KeyActions.parse(argument == null ? "" : argument);
+        long authorized = SystemClock.uptimeMillis();
         long identity = Binder.clearCallingIdentity();
         Bundle result = new Bundle();
         try {
@@ -80,6 +98,11 @@ public final class KeyActionProvider extends ContentProvider {
             result.putString("error", error.getMessage());
         } finally {
             Binder.restoreCallingIdentity(identity);
+            Log.i("LauncherXLocal", "Key request: operation=" + method + " code=" + code
+                    + " authorization_ms=" + (authorized - started)
+                    + " delivery_ms=" + (SystemClock.uptimeMillis() - authorized)
+                    + " total_ms=" + (SystemClock.uptimeMillis() - started)
+                    + " ok=" + result.getBoolean("ok"));
         }
         return result;
     }
